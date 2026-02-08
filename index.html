@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DADDYXSTORE | Shopee Marketplace Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --shopee-orange: #ee4d2d; }
+        body { background-color: #f5f5f5; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+        .bg-shopee { background-color: var(--shopee-orange); }
+        .text-shopee { color: var(--shopee-orange); }
+        .border-shopee { border-color: var(--shopee-orange); }
+        .product-card:hover { border: 1px solid var(--shopee-orange); box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: 0.3s; }
+        .payment-option.active { border-color: var(--shopee-orange); background-color: #fff5f2; color: var(--shopee-orange); }
+    </style>
+</head>
+<body class="pb-20">
+
+    <nav class="bg-shopee text-white sticky top-0 z-50 shadow-md p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tighter italic">DADDYXSTORE</h1>
+            <div class="flex items-center gap-6">
+                <div class="relative cursor-pointer" onclick="scrollToCart()">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-white text-shopee text-[10px] font-bold px-1.5 rounded-full border">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section class="max-w-6xl mx-auto mt-4 px-4">
+        <div class="bg-[#ff4d2d] rounded-sm p-6 text-white flex justify-between items-center shadow-inner">
+            <div>
+                <h2 class="text-2xl font-bold"><i class="fas fa-bolt mr-2 text-yellow-300"></i> FLASH SALE</h2>
+                <p class="text-sm">Gunakan Kode: <span class="bg-white text-shopee px-2 py-0.5 rounded font-mono font-bold">DADDYX88</span></p>
+            </div>
+            <div class="hidden md:block text-right">
+                <p class="text-xs opacity-80 uppercase">Berakhir dalam:</p>
+                <p class="text-xl font-mono font-bold">00 : 45 : 12</p>
+            </div>
+        </div>
+    </section>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+            <div id="product-grid" class="contents">
+                </div>
+        </div>
+
+        <div id="cart-section" class="lg:col-span-1">
+            <div class="bg-white p-4 rounded-sm shadow-sm sticky top-24 border-t-4 border-shopee">
+                <h3 class="font-bold border-b pb-2 mb-4 uppercase text-gray-700 text-sm flex items-center">
+                    <i class="fas fa-receipt mr-2 text-shopee"></i> Pesanan Saya
+                </h3>
+                
+                <div id="cart-items" class="space-y-3 mb-6 max-h-60 overflow-y-auto border-b pb-4">
+                    <p class="text-gray-400 text-xs italic text-center py-4">Pilih produk untuk memulai...</p>
+                </div>
+
+                <h4 class="text-xs font-bold text-gray-500 uppercase mb-3">Metode Pembayaran</h4>
+                <div class="grid grid-cols-2 gap-2 mb-6">
+                    <div onclick="selectPayment('DANA')" class="payment-option border p-2 text-center rounded cursor-pointer text-xs hover:border-shopee">
+                        <i class="fas fa-wallet mb-1"></i><br>DANA
+                    </div>
+                    <div onclick="selectPayment('QRIS')" class="payment-option border p-2 text-center rounded cursor-pointer text-xs hover:border-shopee">
+                        <i class="fas fa-qrcode mb-1"></i><br>QRIS
+                    </div>
+                    <div onclick="selectPayment('OVO')" class="payment-option border p-2 text-center rounded cursor-pointer text-xs hover:border-shopee">
+                        <i class="fas fa-mobile-alt mb-1"></i><br>OVO
+                    </div>
+                    <div onclick="selectPayment('BANK')" class="payment-option border p-2 text-center rounded cursor-pointer text-xs hover:border-shopee">
+                        <i class="fas fa-university mb-1"></i><br>BANK
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-3 rounded mb-4">
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-500">Subtotal:</span>
+                        <span id="subtotal">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-green-600 font-bold mb-1">
+                        <span>Diskon (DADDYX88):</span>
+                        <span id="discount">-Rp 0</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-lg pt-2 border-t mt-2">
+                        <span>Total:</span>
+                        <span id="final-total" class="text-shopee">Rp 0</span>
+                    </div>
+                </div>
+
+                <button onclick="checkout('whatsapp')" class="w-full bg-[#25D366] hover:bg-green-600 text-white font-bold py-3 rounded-sm text-sm mb-3 uppercase shadow-lg">
+                    <i class="fab fa-whatsapp mr-2 text-lg"></i> Checkout WhatsApp
+                </button>
+                <button onclick="checkout('discord')" class="w-full bg-[#5865F2] hover:bg-indigo-700 text-white font-bold py-3 rounded-sm text-sm uppercase">
+                    <i class="fab fa-discord mr-2 text-lg"></i> Open Ticket Discord
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const products = [
+            { id: 1, name: "Rockstar License (Original)", price: 20000, img: "https://via.placeholder.com/200/1e293b/ffffff?text=Rockstar" },
+            { id: 2, name: "Discord Account (1 Bulan)", price: 15000, img: "https://via.placeholder.com/200/5865f2/ffffff?text=Discord" },
+            { id: 3, name: "Bundle FiveM Pack Premium", price: 50000, img: "https://via.placeholder.com/200/facc15/000000?text=FiveM+Bundle" },
+            { id: 4, name: "Cheat FiveM Trashcrack", price: 100000, img: "https://via.placeholder.com/200/ef4444/ffffff?text=Trashcrack" },
+            { id: 5, name: "Susano Lifetime VIP", price: 1000000, img: "https://via.placeholder.com/200/000000/ffffff?text=Susano+LT" },
+            { id: 6, name: "Susano Monthly", price: 500000, img: "https://via.placeholder.com/200/000000/ffffff?text=Susano+MO" },
+            { id: 7, name: "Red Engine Injector", price: 100000, img: "https://via.placeholder.com/200/991b1b/ffffff?text=Red+Engine" },
+            { id: 8, name: "LUA Injector Premium", price: 120000, img: "https://via.placeholder.com/200/1e40af/ffffff?text=LUA+Inject" }
+        ];
+
+        let cart = [];
+        let selectedPayment = "";
+
+        function displayProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card bg-white rounded-sm overflow-hidden cursor-pointer">
+                    <img src="${p.img}" class="w-full h-40 object-cover">
+                    <div class="p-3">
+                        <h4 class="text-xs h-8 overflow-hidden text-gray-800 line-clamp-2">${p.name}</h4>
+                        <div class="flex justify-between items-center mt-3">
+                            <p class="text-shopee font-bold text-sm">Rp ${p.price.toLocaleString('id-ID')}</p>
+                            <span class="text-[10px] text-gray-400">Terjual 99+</span>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="mt-3 w-full bg-shopee text-white text-xs py-1.5 rounded-sm font-bold uppercase hover:opacity-90">
+                            + Keranjang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            renderCart();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function selectPayment(method) {
+            selectedPayment = method;
+            document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const subtotalEl = document.getElementById('subtotal');
+            const discountEl = document.getElementById('discount');
+            const finalEl = document.getElementById('final-total');
+            const countEl = document.getElementById('cart-count');
+
+            countEl.innerText = cart.length;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="text-gray-400 text-xs italic text-center py-4">Belum ada produk...</p>';
+                subtotalEl.innerText = 'Rp 0';
+                discountEl.innerText = '-Rp 0';
+                finalEl.innerText = 'Rp 0';
+                return;
+            }
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="flex justify-between items-center text-xs">
+                    <div class="w-2/3">
+                        <p class="font-bold text-gray-700 truncate">${item.name}</p>
+                        <p class="text-shopee font-bold">Rp ${item.price.toLocaleString('id-ID')}</p>
+                    </div>
+                    <button onclick="removeItem(${index})" class="text-red-500 text-[10px] uppercase font-bold border border-red-200 px-1 rounded hover:bg-red-50">Hapus</button>
+                </div>
+            `).join('');
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            const discount = subtotal * 0.20; // 20% DADDYX88
+            const total = subtotal - discount;
+
+            subtotalEl.innerText = `Rp ${subtotal.toLocaleString('id-ID')}`;
+            discountEl.innerText = `-Rp ${discount.toLocaleString('id-ID')}`;
+            finalEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function checkout(platform) {
+            if (cart.length === 0) return alert("Keranjang masih kosong!");
+            if (!selectedPayment) return alert("Silahkan pilih Metode Pembayaran dulu!");
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
+            const total = subtotal * 0.8;
+            const itemsList = cart.map(i => `• ${i.name}`).join('%0A');
+            
+            const text = `🛒 *NEW ORDER DADDYXSTORE*%0A------------------------------------%0A*Items:*%0A${itemsList}%0A------------------------------------%0A*Pembayaran:* ${selectedPayment}%0A*Kode Promo:* DADDYX88 (Active)%0A*Total Akhir:* Rp ${total.toLocaleString('id-ID')}%0A------------------------------------%0AMohon diproses admin!`;
+
+            if (platform === 'whatsapp') {
+                window.open(`https://wa.me/6285124498912?text=${text}`, '_blank'); // https://wa.me/6285124498912
+            } else {
+                window.open(`https://discord.gg/DV3XaxKdr`, '_blank');
+            }
+        }
+
+        function scrollToCart() {
+            document.getElementById('cart-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        displayProducts();
+    </script>
+</body>
+</html>
